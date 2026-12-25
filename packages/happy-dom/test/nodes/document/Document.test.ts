@@ -679,6 +679,30 @@ describe('Document', () => {
 			expect(document.activeElement === document.body).toBe(true);
 		});
 
+		for (const localName of ['input', 'select', 'form']) {
+			it(`Unsets the active element when a focused <${localName}> is removed and inserted again.`, () => {
+				const element = <HTMLElement>document.createElement(localName);
+				let focusCount = 0;
+
+				element.addEventListener('focus', () => focusCount++);
+				document.body.appendChild(element);
+
+				element.focus();
+
+				expect(document.activeElement === element).toBe(true);
+
+				element.remove();
+				document.body.appendChild(element);
+
+				expect(document.activeElement === document.body).toBe(true);
+
+				element.focus();
+
+				expect(document.activeElement === element).toBe(true);
+				expect(focusCount).toBe(2);
+			});
+		}
+
 		it('Returns the first custom element that has document as root node when the focused element is nestled in multiple shadow roots.', () => {
 			class CustomElementA extends (<Window>window).HTMLElement {
 				constructor() {

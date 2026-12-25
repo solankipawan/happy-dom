@@ -1091,7 +1091,9 @@ export default class Node extends EventTarget {
 	 * Called when disconnected from document.
 	 */
 	public [PropertySymbol.disconnectedFromDocument](): void {
-		if (this[PropertySymbol.ownerDocument][PropertySymbol.activeElement] === <unknown>this) {
+		const self = this[PropertySymbol.proxy] || this;
+
+		if (this[PropertySymbol.ownerDocument][PropertySymbol.activeElement] === <unknown>self) {
 			this[PropertySymbol.ownerDocument][PropertySymbol.clearCache]();
 			this[PropertySymbol.ownerDocument][PropertySymbol.activeElement] = null;
 		}
